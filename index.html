@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Learning - Revision</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #151c34;
+      --soft: #202a4b;
+      --text: #e6ebff;
+      --muted: #a9b3d9;
+      --accent: #7ea2ff;
+      --ok: #39d98a;
+      --bad: #ff6b6b;
+      --warn: #ffd166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172348, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: linear-gradient(135deg, #273b7a, #19264f);
+      border: 1px solid #34487e;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    h3 { margin: 14px 0 6px; font-size: 1.02rem; }
+    .muted { color: var(--muted); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab, .btn, .week-tab {
+      border: 1px solid #394f8b;
+      background: #1a2752;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .tab.active { background: #29408a; border-color: #6a8eff; }
+    .btn { border-color: #4c67b3; background: #23356b; }
+    .btn:hover, .tab:hover, .week-tab:hover { filter: brightness(1.08); }
+    .btn.good { background: #184d35; border-color: #2ea16e; }
+    .btn.bad { background: #5a2323; border-color: #ad4545; }
+    .btn:disabled { opacity: 0.7; cursor: default; }
+    .panel {
+      background: color-mix(in srgb, var(--panel), black 8%);
+      border: 1px solid #2e3b69;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--soft);
+      border: 1px solid #32457f;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none; }
+    .flash { min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .q {
+      background: #1d2a54;
+      border: 1px solid #38508e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .opt {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+    .opt.picked { outline: 1px solid #8eafff; background: #2a4178; }
+    .tag {
+      display: inline-block;
+      border: 1px solid #425ea7;
+      background: #1a2b5c;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.82rem;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+    .week-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .week-tab { border-radius: 999px; padding: 6px 11px; font-size: 0.9rem; }
+    .week-tab.active { background: #3557b5; border-color: #8eafff; }
+    .notes {
+      background: #171f3d;
+      border: 1px solid #314578;
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-height: 75vh;
+      overflow: auto;
+    }
+    .notes h2 { margin: 0 0 4px; font-size: 1.15rem; }
+    .notes h3 {
+      margin: 16px 0 6px;
+      font-size: 1rem;
+      color: #b8cbff;
+      border-bottom: 1px solid #2e3f6e;
+      padding-bottom: 4px;
+    }
+    .notes ul, .exam-body ul, .notes ol { margin: 0 0 8px 18px; padding: 0; }
+    .notes li, .exam-body li { margin: 4px 0; max-width: 78ch; }
+    .notes p, .exam-body p { margin: 4px 0 10px; max-width: 78ch; }
+    .week-sub { color: var(--muted); margin-bottom: 10px; }
+    .callout, .formula-box {
+      background: #22315f;
+      border: 1px solid #3d5698;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+    }
+    .formula-box { background: #1a274c; border-left: 3px solid #7ea2ff; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 0.92rem; }
+    th, td { border: 1px solid #35497f; padding: 7px 8px; text-align: left; vertical-align: top; }
+    th { background: #1f2d58; color: #cfe0ff; }
+    .ok { color: var(--ok); }
+    .badtxt { color: var(--bad); }
+    .warn { color: var(--warn); }
+    .score-num { font-size: 2rem; font-weight: 700; margin: 4px 0; }
+    .bar {
+      position: sticky;
+      bottom: 10px;
+      background: #121a33ee;
+      border: 1px solid #3d5698;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .blank-btn { padding: 4px 8px; font-size: 0.85rem; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Deep Learning - Exam Revision</h1>
+      <p class="muted">COMP41780 Foundations of Deep Learning, Autumn 2026. Notes from the lecture decks. Monday 14 December, 09:30–11:30, is 50 MCQs, closed book.</p>
+      <div class="row">
+        <span class="tag">Backprop</span>
+        <span class="tag">Losses</span>
+        <span class="tag">SGD / Adam</span>
+        <span class="tag">ConvNets</span>
+        <span class="tag">RNNs</span>
+        <span class="tag">Transformers</span>
+        <span class="tag">Generative</span>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Weeks</button>
+      <button class="tab" data-tab="flashcards">Flashcards</button>
+      <button class="tab" data-tab="quiz">Practice questions</button>
+      <button class="tab" data-tab="exam">Exam practice</button>
+    </div>
+
+    <section class="panel" id="overview">
+      <h2>Slide notes by deck</h2>
+      <p class="muted">The order is the lecture order. Each deck has the idea the MCQs are built from, then a worked question.</p>
+      <div class="week-tabs" id="weekTabs"></div>
+      <div class="notes" id="weekNotes"></div>
+    </section>
+
+    <section class="panel hidden" id="flashcards">
+      <h2>Flashcards</h2>
+      <p class="muted" id="fcMeta"></p>
+      <div class="card flash">
+        <div id="fcFront"></div>
+        <div id="fcBack" class="hidden"></div>
+        <div class="row">
+          <button class="btn" id="showAnswer">Show answer</button>
+          <button class="btn" id="prevCard">Previous</button>
+          <button class="btn" id="nextCard">Next</button>
+          <button class="btn" id="shuffleCards">Shuffle</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel hidden" id="quiz">
+      <h2>Short practice</h2>
+      <p class="muted">Ten questions drawn from the three papers. Same marking as Monday: +2 correct, −2/3 wrong, 0 blank. The score appears when you submit. A full set is out of 20. About 18 minutes.</p>
+      <div id="quizHome">
+        <button class="btn" id="newQuiz">New 10-question set</button>
+      </div>
+      <div id="quizRun" class="hidden"></div>
+    </section>
+
+    <section class="panel hidden" id="exam">
+      <div id="examHome">
+        <h2>Exam practice</h2>
+        <p>Three original 50-question papers. Each is written to take about an hour and a half. The real paper is two hours for the same number of questions, so this is slightly tighter than Monday.</p>
+        <div class="card">
+          <h3>Marking, same on every sample and on the paper</h3>
+          <table>
+            <tr><th>Answer</th><th>Marks</th></tr>
+            <tr><td>Correct</td><td>+2</td></tr>
+            <tr><td>Incorrect</td><td>−2/3</td></tr>
+            <tr><td>Left blank</td><td>0</td></tr>
+          </table>
+          <p>Fifty questions, so the maximum is 100. The total is shown only after you submit, as an exact multiple of 1/3.</p>
+          <p><b>Worked total.</b> 40 correct, 6 wrong, 4 blank: 40×2 + 6×(−2/3) + 4×0 = 80 − 4 = 76.</p>
+          <p><b>When to guess.</b> Five options, no idea: expected mark per question is (1/5)×2 + (4/5)×(−2/3) = −2/15, about −6.7 across the paper. Leave it blank. If you can rule options down to four, the expected mark of a guess is 0. If you can get it down to three or fewer, guessing has a positive expected mark.</p>
+        </div>
+        <div class="grid" id="paperCards" style="margin-top:12px"></div>
+      </div>
+      <div id="examRun" class="hidden"></div>
+    </section>
+  </div>
+
+  <script src="notes.js"></script>
+  <script src="paper1.js"></script>
+  <script src="paper2.js"></script>
+  <script src="paper3.js"></script>
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const panels = ["overview", "flashcards", "quiz", "exam"];
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        panels.forEach(id => document.getElementById(id).classList.toggle("hidden", id !== target));
+      });
+    });
+
+    function typeset(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    const weekTabs = document.getElementById("weekTabs");
+    const weekNotes = document.getElementById("weekNotes");
+    function showWeek(id) {
+      const week = (window.WEEK_NOTES || []).find(w => w.id === id) || window.WEEK_NOTES[0];
+      if (!week) return;
+      weekTabs.querySelectorAll(".week-tab").forEach(b => b.classList.toggle("active", b.dataset.week === week.id));
+      weekNotes.innerHTML = `<h2>${week.label}: ${week.title}</h2><div class="week-sub">${week.source || ""}</div>${week.html}`;
+      typeset(weekNotes);
+    }
+    (window.WEEK_NOTES || []).forEach((w, i) => {
+      const b = document.createElement("button");
+      b.className = "week-tab" + (i === 0 ? " active" : "");
+      b.dataset.week = w.id;
+      b.textContent = w.label;
+      b.onclick = () => showWeek(w.id);
+      weekTabs.appendChild(b);
+    });
+    if (window.WEEK_NOTES && window.WEEK_NOTES[0]) showWeek(window.WEEK_NOTES[0].id);
+    window.addEventListener("load", () => {
+      const active = document.querySelector(".week-tab.active");
+      if (active) showWeek(active.dataset.week);
+    });
+
+    const flashcards = [
+      {q: "Where does deep learning sit in the Venn diagram?", a: "Inside representation learning, inside machine learning, inside AI."},
+      {q: "What does a stack of linear layers collapse to?", a: "One linear map. Depth needs a nonlinearity between the layers."},
+      {q: "Why can a linear classifier not learn XOR?", a: "The positive points are not separable from the negative points by a half-plane."},
+      {q: "Training objective in the supervised deck?", a: "θ̂ = arg min of the loss. The loss is a scalar that is smaller when predictions are better."},
+      {q: "Which split chooses the learning rate?", a: "Validation. The test set is reported once, after the choices are frozen."},
+      {q: "High train accuracy, low test accuracy.", a: "Overfitting, a variance problem. Both poor is underfitting, a bias problem."},
+      {q: "Add gate versus multiply gate.", a: "Add distributes the upstream gradient unchanged. Multiply swaps: each input is scaled by the other input."},
+      {q: "Max gate and copy gate.", a: "Max routes the gradient to the winner and sends 0 to the rest. Copy adds the gradients coming back along each branch."},
+      {q: "Derivative of a sigmoid.", a: "σ(1 − σ). At 0 this is 0.25. Far from 0 it dies, and that unit stops learning."},
+      {q: "Output error in the MLP sample code.", a: "δ = (d − y) times f′(z). One layer down: (W transpose δ) times f′ of that layer."},
+      {q: "Gradient descent step.", a: "θ ← θ − η times the gradient. Too large an η diverges. Too small crawls."},
+      {q: "Softmax plus cross-entropy, gradient on the scores.", a: "p − y, with y the one-hot label. Cross-entropy itself is −log of the true-class probability."},
+      {q: "Why subtract the max score before the exp?", a: "Softmax is unchanged if you add a constant to every score, and the exp no longer overflows."},
+      {q: "What does Adam store?", a: "A decaying average of the gradient and a decaying average of the squared gradient, with bias correction because both start at 0."},
+      {q: "Why does a raw sum of squared gradients stall?", a: "The denominator only grows, so the step dies while the gradient is still nonzero. RMSProp decays that average."},
+      {q: "Inverted dropout, keep probability 1 − p.", a: "Multiply kept units by 1/(1 − p) in training. At test time drop nothing and do not rescale."},
+      {q: "L2 penalty (λ/2)‖w‖² adds what to the gradient?", a: "λ w. A huge λ drives the weights to 0 and underfits."},
+      {q: "Batch norm at test time.", a: "Use the running mean and variance from training, then the learned scale γ and shift β. Do not use a batch of one test image."},
+      {q: "Conv output length.", a: "(N + 2P − K) / S + 1. Same padding with a 3×3 and stride 1 is P = 1, and the length stays N."},
+      {q: "Two stride-1 3×3 convolutions. Receptive field?", a: "5×5. A third makes 7×7. Each extra 3×3 adds 2."},
+      {q: "Vanilla RNN parameter tie.", a: "The same W_hh, W_hx and W_yh at every time step. BPTT sums the gradient of that shared matrix over time."},
+      {q: "Singular value of W_hh below 1, over many steps.", a: "Vanishing gradient. Above 1: exploding, which you clip. Vanishing is why the slides switch to an LSTM."},
+      {q: "LSTM cell update.", a: "c = f ⊙ previous c + i ⊙ candidate. h = o ⊙ tanh(c). The backward path through c multiplies by f, not by W_hh."},
+      {q: "GRU versus LSTM.", a: "Fewer gates. The update gate merges forget and input. A reset gate controls how much old state enters the candidate."},
+      {q: "Scaled dot-product attention.", a: "Q K transpose, divided by √d_k, optional −∞ mask, softmax, then multiply by V. A masked position gets weight 0."},
+      {q: "Why a positional encoding?", a: "Self-attention has no recurrence, so a shuffle of the tokens would look the same without an explicit position."},
+      {q: "Plain autoencoder versus VAE.", a: "An unconstrained wide code can be the identity. A VAE outputs a distribution, samples z = μ + σ ⊙ ε, and adds a KL term so you can draw z from the prior."},
+      {q: "Which generative model has an exact chain-rule likelihood?", a: "A fully visible belief network. A VAE trains a lower bound. A GAN does not train a likelihood."},
+      {q: "Monday marking, no idea among 5 options.", a: "Expected mark is −2/15 per guess. Leave it blank. Guess once you can rule the choice down to three or fewer."}
+    ];
+    let fcIdx = 0;
+    const fcFront = document.getElementById("fcFront");
+    const fcBack = document.getElementById("fcBack");
+    const fcMeta = document.getElementById("fcMeta");
+    function renderCard() {
+      fcMeta.textContent = `Card ${fcIdx + 1} / ${flashcards.length}`;
+      fcFront.textContent = flashcards[fcIdx].q;
+      fcBack.textContent = flashcards[fcIdx].a;
+      fcBack.classList.add("hidden");
+    }
+    renderCard();
+    document.getElementById("showAnswer").onclick = () => fcBack.classList.toggle("hidden");
+    document.getElementById("prevCard").onclick = () => { fcIdx = (fcIdx - 1 + flashcards.length) % flashcards.length; renderCard(); };
+    document.getElementById("nextCard").onclick = () => { fcIdx = (fcIdx + 1) % flashcards.length; renderCard(); };
+    document.getElementById("shuffleCards").onclick = () => {
+      for (let i = flashcards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+      }
+      fcIdx = 0;
+      renderCard();
+    };
+
+    function formatThirds(n) {
+      const neg = n < 0;
+      const a = Math.abs(n);
+      const whole = Math.floor(a / 3);
+      const rem = a % 3;
+      const frac = rem === 0 ? "" : rem === 1 ? "1/3" : "2/3";
+      let body;
+      if (whole === 0 && rem === 0) body = "0";
+      else if (whole === 0) body = frac;
+      else if (!frac) body = String(whole);
+      else body = whole + " " + frac;
+      return (neg ? "−" : "") + body;
+    }
+    function formatDecimal(n) {
+      const neg = n < 0;
+      const a = Math.abs(n);
+      const whole = Math.floor(a / 3);
+      const rem = a % 3;
+      const cents = rem === 0 ? "00" : rem === 1 ? "33" : "67";
+      return (neg ? "−" : "") + whole + "." + cents;
+    }
+
+    function scoreOf(questions, answers) {
+      let correct = 0, wrong = 0, blank = 0;
+      questions.forEach((q, i) => {
+        const a = answers[i];
+        if (a === null || a === undefined) blank += 1;
+        else if (a === q.ans) correct += 1;
+        else wrong += 1;
+      });
+      const thirds = 6 * correct - 2 * wrong;
+      const maxThirds = 6 * questions.length;
+      return {correct, wrong, blank, thirds, maxThirds};
+    }
+
+    function scoreHtml(s) {
+      return `
+        <div class="card" id="scoreCard">
+          <div class="muted">Score, using the Monday rule</div>
+          <div class="score-num">${formatThirds(s.thirds)} / ${formatThirds(s.maxThirds)}</div>
+          <p class="muted">That is ${formatDecimal(s.thirds)} / ${formatDecimal(s.maxThirds)} if −2/3 is written to two decimal places.</p>
+          <table>
+            <tr><th></th><th>Count</th><th>Each</th><th>Subtotal</th></tr>
+            <tr><td>Correct</td><td>${s.correct}</td><td>+2</td><td>+${s.correct * 2}</td></tr>
+            <tr><td>Incorrect</td><td>${s.wrong}</td><td>−2/3</td><td>${s.wrong ? "−" + formatThirds(2 * s.wrong) : "0"}</td></tr>
+            <tr><td>Unanswered</td><td>${s.blank}</td><td>0</td><td>0</td></tr>
+          </table>
+          <p>Maximum on this set is ${formatThirds(s.maxThirds)}. A blank scored more than a wild guess would have.</p>
+        </div>`;
+    }
+
+    const hosts = {};
+
+    function mount(host, session) {
+      session.host = host;
+      host.innerHTML = "";
+      const head = document.createElement("div");
+      head.className = "row";
+      head.innerHTML = `<h2 style="margin:0">${session.title}</h2><span class="timer"></span><span class="muted progress"></span>`;
+      const back = document.createElement("button");
+      back.className = "btn";
+      back.textContent = "Back";
+      back.onclick = () => {
+        if (!session.submitted && !confirm("Leave this attempt? Answers stay in this browser until you submit or reset.")) return;
+        clearInterval(session.clock);
+        showHome(host);
+      };
+      head.appendChild(back);
+      host.appendChild(head);
+
+      const scoreSlot = document.createElement("div");
+      scoreSlot.className = "score-slot";
+      host.appendChild(scoreSlot);
+
+      const list = document.createElement("div");
+      session.questions.forEach((q, i) => {
+        const box = document.createElement("div");
+        box.className = "q";
+        box.dataset.i = String(i);
+        const stem = document.createElement("div");
+        stem.innerHTML = `<strong>Q${i + 1}.</strong> ${q.q} <span class="tag">${q.t}</span>`;
+        box.appendChild(stem);
+        q.opts.forEach((opt, oi) => {
+          const b = document.createElement("button");
+          b.className = "btn opt";
+          b.type = "button";
+          b.textContent = `${String.fromCharCode(65 + oi)}. ${opt}`;
+          if (session.answers[i] === oi) b.classList.add("picked");
+          b.onclick = () => {
+            if (session.submitted) return;
+            session.answers[i] = oi;
+            box.querySelectorAll(".opt").forEach(el => el.classList.remove("picked"));
+            b.classList.add("picked");
+            save(session);
+            paintProgress(session);
+          };
+          box.appendChild(b);
+        });
+        const clear = document.createElement("button");
+        clear.className = "btn blank-btn";
+        clear.type = "button";
+        clear.textContent = "Leave blank";
+        clear.onclick = () => {
+          if (session.submitted) return;
+          session.answers[i] = null;
+          box.querySelectorAll(".opt").forEach(el => el.classList.remove("picked"));
+          save(session);
+          paintProgress(session);
+        };
+        box.appendChild(clear);
+        list.appendChild(box);
+      });
+      host.appendChild(list);
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const submit = document.createElement("button");
+      submit.className = "btn submit-btn";
+      submit.textContent = "Submit and show score";
+      submit.onclick = () => finish(session, false);
+      const reset = document.createElement("button");
+      reset.className = "btn";
+      reset.textContent = "Reset this attempt";
+      reset.onclick = () => {
+        if (!confirm("Clear every answer on this attempt?")) return;
+        session.answers = session.questions.map(() => null);
+        session.submitted = false;
+        session.startedAt = Date.now();
+        session.endsAt = session.startedAt + session.minutes * 60 * 1000;
+        save(session);
+        mount(host, session);
+      };
+      bar.appendChild(submit);
+      bar.appendChild(reset);
+      host.appendChild(bar);
+
+      paintProgress(session);
+      if (session.submitted) reveal(session);
+      else tick(session);
+    }
+
+    function paintProgress(session) {
+      const el = session.host.querySelector(".progress");
+      if (!el) return;
+      const answered = session.answers.filter(a => a !== null && a !== undefined).length;
+      el.textContent = `${answered} answered · ${session.questions.length - answered} blank`;
+    }
+
+    function tick(session) {
+      clearInterval(session.clock);
+      const timer = session.host.querySelector(".timer");
+      const draw = () => {
+        if (!timer || session.submitted) return;
+        const left = Math.max(0, session.endsAt - Date.now());
+        const m = Math.floor(left / 60000);
+        const s = Math.floor((left % 60000) / 1000);
+        timer.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        if (left <= 0) finish(session, true);
+      };
+      draw();
+      session.clock = setInterval(draw, 250);
+    }
+
+    function finish(session, timedOut) {
+      if (session.submitted) return;
+      const s = scoreOf(session.questions, session.answers);
+      if (!timedOut) {
+        const msg = s.blank
+          ? `${s.blank} question${s.blank === 1 ? " is" : "s are"} blank and will score 0. Show the score?`
+          : "Show the score? You will not be able to change answers.";
+        if (!confirm(msg)) return;
+      }
+      session.submitted = true;
+      clearInterval(session.clock);
+      save(session);
+      reveal(session, timedOut);
+    }
+
+    function reveal(session, timedOut) {
+      const s = scoreOf(session.questions, session.answers);
+      const slot = session.host.querySelector(".score-slot");
+      slot.innerHTML = (timedOut ? `<p class="warn">Time is up. The paper was submitted with whatever was filled in.</p>` : "") + scoreHtml(s);
+      session.questions.forEach((q, i) => {
+        const box = session.host.querySelector(`.q[data-i="${i}"]`);
+        if (!box) return;
+        const buttons = [...box.querySelectorAll(".opt")];
+        const chosen = session.answers[i];
+        buttons.forEach((b, oi) => {
+          b.disabled = true;
+          if (oi === q.ans) b.classList.add("good");
+          else if (oi === chosen) b.classList.add("bad");
+        });
+        const note = document.createElement("div");
+        const ok = chosen === q.ans;
+        const blank = chosen === null || chosen === undefined;
+        note.className = blank ? "warn" : ok ? "ok" : "badtxt";
+        const mark = blank ? "Blank, 0. " : ok ? "Correct, +2. " : "Wrong, −2/3. ";
+        note.textContent = mark + q.exp;
+        note.style.marginTop = "8px";
+        box.appendChild(note);
+        const clear = box.querySelector(".blank-btn");
+        if (clear) clear.disabled = true;
+      });
+      const submit = session.host.querySelector(".submit-btn");
+      if (submit) submit.disabled = true;
+      const timer = session.host.querySelector(".timer");
+      if (timer) timer.textContent = "Submitted";
+      slot.scrollIntoView({behavior: "smooth", block: "start"});
+    }
+
+    function save(session) {
+      const data = {
+        id: session.id,
+        title: session.title,
+        minutes: session.minutes,
+        questionIds: session.questionIds,
+        answers: session.answers,
+        submitted: session.submitted,
+        startedAt: session.startedAt,
+        endsAt: session.endsAt
+      };
+      localStorage.setItem(session.storageKey, JSON.stringify(data));
+    }
+
+    function bank() {
+      const all = [];
+      (window.PAPERS || []).forEach(p => p.questions.forEach((q, i) => {
+        all.push({key: p.id + ":" + i, q});
+      }));
+      return all;
+    }
+
+    function sessionFromPaper(paper) {
+      return {
+        storageKey: "dlrev-" + paper.id,
+        id: paper.id,
+        title: paper.title,
+        minutes: paper.minutes,
+        questions: paper.questions,
+        questionIds: paper.questions.map((_, i) => paper.id + ":" + i),
+        answers: paper.questions.map(() => null),
+        submitted: false,
+        startedAt: Date.now(),
+        endsAt: Date.now() + paper.minutes * 60 * 1000
+      };
+    }
+
+    function restore(storageKey, questionsById) {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        const questions = data.questionIds.map(id => questionsById.get(id)).filter(Boolean);
+        if (questions.length !== data.questionIds.length) return null;
+        return {
+          storageKey,
+          id: data.id,
+          title: data.title,
+          minutes: data.minutes,
+          questions,
+          questionIds: data.questionIds,
+          answers: data.answers,
+          submitted: data.submitted,
+          startedAt: data.startedAt,
+          endsAt: data.endsAt
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function questionsById() {
+      const map = new Map();
+      bank().forEach(item => map.set(item.key, item.q));
+      return map;
+    }
+
+    function showHome(host) {
+      if (host.id === "examRun") {
+        document.getElementById("examHome").classList.remove("hidden");
+        host.classList.add("hidden");
+        host.innerHTML = "";
+      } else {
+        document.getElementById("quizHome").classList.remove("hidden");
+        host.classList.add("hidden");
+        host.innerHTML = "";
+      }
+    }
+
+    function openSession(host, homeId, session) {
+      document.getElementById(homeId).classList.add("hidden");
+      host.classList.remove("hidden");
+      hosts[session.storageKey] = host;
+      mount(host, session);
+    }
+
+    const paperCards = document.getElementById("paperCards");
+    (window.PAPERS || []).forEach(paper => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h3>${paper.title}</h3><p>${paper.blurb}</p><p class="muted">50 questions, options A–E, maximum 100.</p>`;
+      const go = document.createElement("button");
+      go.className = "btn";
+      go.textContent = "Start " + paper.title.toLowerCase();
+      go.onclick = () => {
+        const existing = restore("dlrev-" + paper.id, questionsById());
+        let session;
+        if (existing && !existing.submitted) {
+          if (!confirm("Continue the attempt already saved in this browser?")) {
+            localStorage.removeItem("dlrev-" + paper.id);
+            session = sessionFromPaper(paper);
+          } else session = existing;
+        } else if (existing && existing.submitted) {
+          if (!confirm("You already submitted this paper in this browser. Review that score, or start again?")) return;
+          const review = confirm("OK = review the submitted score. Cancel = start a fresh attempt.");
+          if (review) session = existing;
+          else {
+            localStorage.removeItem("dlrev-" + paper.id);
+            session = sessionFromPaper(paper);
+          }
+        } else session = sessionFromPaper(paper);
+        save(session);
+        openSession(document.getElementById("examRun"), "examHome", session);
+      };
+      card.appendChild(go);
+      paperCards.appendChild(card);
+    });
+
+    document.getElementById("newQuiz").onclick = () => {
+      const all = bank();
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      const picked = all.slice(0, 10);
+      const session = {
+        storageKey: "dlrev-practice",
+        id: "practice",
+        title: "10-question set",
+        minutes: 18,
+        questions: picked.map(item => item.q),
+        questionIds: picked.map(item => item.key),
+        answers: picked.map(() => null),
+        submitted: false,
+        startedAt: Date.now(),
+        endsAt: Date.now() + 18 * 60 * 1000
+      };
+      save(session);
+      openSession(document.getElementById("quizRun"), "quizHome", session);
+    };
+
+    const savedPractice = restore("dlrev-practice", questionsById());
+    if (savedPractice && !savedPractice.submitted) {
+      const resume = document.createElement("button");
+      resume.className = "btn";
+      resume.textContent = "Resume unfinished 10-question set";
+      resume.onclick = () => openSession(document.getElementById("quizRun"), "quizHome", savedPractice);
+      document.getElementById("quizHome").appendChild(resume);
+    }
+  </script>
+</body>
+</html>
